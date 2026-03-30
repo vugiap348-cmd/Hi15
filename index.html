@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Luyện Đề Toán 2025 - 50 Đề Thi Thử</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .exam-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        #exam-viewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            background: white;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white py-8 shadow-lg">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">TỔNG HỢP 50 ĐỀ THI THỬ TOÁN 2025</h1>
+            <p class="text-blue-100">Dữ liệu từ các Sở GD&ĐT và trường THPT Chuyên trên cả nước</p>
+            
+            <!-- Thanh tìm kiếm -->
+            <div class="mt-6 max-w-xl mx-auto relative">
+                <input type="text" id="search-input" placeholder="Tìm kiếm số thứ tự đề (vd: 1, 10, 45...)" 
+                       class="w-full py-3 px-5 pr-12 rounded-full text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <i class="fas fa-search absolute right-5 top-4 text-slate-400"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-10">
+        <div id="exam-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <!-- Danh sách đề sẽ được JS tự động tạo ở đây -->
+        </div>
+    </main>
+
+    <!-- Exam Viewer Overlay -->
+    <div id="exam-viewer">
+        <div class="flex flex-col h-full">
+            <!-- Control Bar -->
+            <div class="bg-slate-900 text-white p-3 flex justify-between items-center shadow-md">
+                <div class="flex items-center space-x-4">
+                    <button onclick="closeExam()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded font-semibold transition flex items-center">
+                        <i class="fas fa-arrow-left mr-2"></i> Quay lại danh sách
+                    </button>
+                    <span id="current-exam-title" class="hidden md:inline-block font-medium text-slate-300 border-l border-slate-700 pl-4"></span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <span class="text-xs text-slate-400">Nguồn: Azota.vn</span>
+                    <button onclick="refreshExam()" class="p-2 hover:bg-slate-700 rounded-full" title="Tải lại đề">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Iframe Container -->
+            <div class="flex-grow relative bg-slate-200">
+                <div id="iframe-loader" class="absolute inset-0 flex items-center justify-center bg-white z-10">
+                    <div class="text-center">
+                        <div class="loader mx-auto mb-3"></div>
+                        <p class="text-slate-500">Đang tải đề thi...</p>
+                    </div>
+                </div>
+                <iframe id="exam-iframe" src="" class="w-full h-full border-none" onload="hideLoader()"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-100 py-6 border-t mt-12 text-center text-slate-500 text-sm">
+        <p>&copy; 2025 - Chúc các bạn ôn thi tốt và đạt điểm cao!</p>
+    </footer>
+
+    <script>
+        const examLinks = [
+            "dcaokr", "4e3spb", "2ahk0l", "xxsbrw", "ulmux0", 
+            "hefrtq", "kednrx", "rkk4uh", "z3cdim", "oavxrd",
+            "s9v9xr", "rql9gz", "wjglai", "gsiifv", "83cntm",
+            "ongeac", "and4rh", "tdxmw6", "2p3f1c", "n5le1h",
+            "7mnrwt", "3dlqg3", "lc9bmk", "vx2sxa", "x6h6et",
+            "zizclf", "rai0iv", "2nkj2d", "qn0qty", "gb5mpx",
+            "5iwgke", "4tbyug", "3sl2n0", "e7wlav", "vwifgf",
+            "yavqub", "oqgogq", "mq6hmy", "xbcwlw", "4fzamp",
+            "cm7d9g", "ae1vrj", "v1oj64", "b0cbrp", "vwyep6",
+            "vn7ntt", "8xmvza", "4dxm5y", "kamfd0", "cyjpll"
+        ];
+
+        const grid = document.getElementById('exam-grid');
+        const searchInput = document.getElementById('search-input');
+        const viewer = document.getElementById('exam-viewer');
+        const iframe = document.getElementById('exam-iframe');
+        const iframeLoader = document.getElementById('iframe-loader');
+        const titleSpan = document.getElementById('current-exam-title');
+
+        // Khởi tạo danh sách đề
+        function initGrid() {
+            grid.innerHTML = '';
+            examLinks.forEach((code, index) => {
+                const card = document.createElement('div');
+                card.className = 'exam-card bg-white p-6 rounded-xl border border-slate-200 shadow-sm transition cursor-pointer flex flex-col items-center text-center';
+                card.onclick = () => openExam(index + 1, code);
+                
+                card.innerHTML = `
+                    <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-4 font-bold text-lg">
+                        ${index + 1}
+                    </div>
+                    <h3 class="font-semibold text-slate-800 mb-2">Đề luyện thi số ${index + 1}</h3>
+                    <p class="text-xs text-slate-500 mb-4 uppercase tracking-wider font-medium">Toán học 2025</p>
+                    <button class="mt-auto w-full py-2 bg-slate-100 hover:bg-blue-600 hover:text-white text-blue-600 font-semibold rounded-lg transition">
+                        Làm đề ngay
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Mở đề thi
+        function openExam(number, code) {
+            const url = `https://azota.vn/vi/de-thi/${code}`;
+            titleSpan.textContent = `Đang làm: Đề thi số ${number}`;
+            iframeLoader.style.display = 'flex';
+            iframe.src = url;
+            viewer.style.display = 'block';
+            document.body.style.overflow = 'hidden'; // Khóa cuộn trang chính
+        }
+
+        // Đóng đề thi
+        function closeExam() {
+            viewer.style.display = 'none';
+            iframe.src = "";
+            document.body.style.overflow = 'auto';
+        }
+
+        // Tải lại đề hiện tại
+        function refreshExam() {
+            iframeLoader.style.display = 'flex';
+            const currentSrc = iframe.src;
+            iframe.src = currentSrc;
+        }
+
+        function hideLoader() {
+            iframeLoader.style.display = 'none';
+        }
+
+        // Chức năng tìm kiếm
+        searchInput.oninput = function() {
+            const val = this.value.toLowerCase();
+            const cards = document.querySelectorAll('.exam-card');
+            cards.forEach((card, index) => {
+                const number = (index + 1).toString();
+                if (number.includes(val) || val === "") {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        };
+
+        // Khởi chạy khi load trang
+        window.onload = initGrid;
+    </script>
+</body>
+</html>
+
+
